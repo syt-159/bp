@@ -22,6 +22,9 @@ resource webApp 'Microsoft.Web/sites@2025-03-01' = {
   name: appName
   kind: 'app,linux'
   location: location
+  identity:{
+    type: 'SystemAssigned'
+  }
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
@@ -43,6 +46,9 @@ resource stagingSlot 'Microsoft.Web/sites/slots@2025-03-01' = {
   parent: webApp
   name: 'staging'
   location: location
+  identity:{
+    type: 'SystemAssigned'
+  }
   kind: 'app,linux'
   properties: {
     serverFarmId: plan.id
