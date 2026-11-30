@@ -1,6 +1,6 @@
 param location string
 param identityName string = 'bp-deploy-identity'
-param githubRepo string = 'syt-159/bp'
+param githubRepo string = 'yt-159@335009825/bp@1417414749'
 param githubBranch string = 'master'
 param appName string
 var roleDefinitionId = subscriptionResourceId(
