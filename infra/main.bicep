@@ -26,4 +26,19 @@ module appService './modules/app-service.bicep' = {
   }
 }
 
+module identity './modules/identity.bicep' = {
+  name: 'identity-deployment'
+  scope: rg
+  params: {
+    location: location
+    appName: appName
+  }
+  dependsOn: [
+    appService
+  ]
+}
+
 output resourceGroupId string = rg.id
+output clientId string = identity.outputs.clientId
+output tenantId string = identity.outputs.tenantId
+output subscriptionId string = subscription().subscriptionId
