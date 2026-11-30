@@ -62,13 +62,14 @@ jobs:
 
 
       - name: Build application
-        run: dotnet build BPCalculator.sln --no-restore
+        run: dotnet build BPCalculator.sln --configuration Release --no-restore
 
       - name: Run tests and collect coverage
         id: tests
         run: >-
           dotnet test BPCalculator.Tests/BPCalculator.Tests.csproj
           --no-build
+          --configuration Release
           --collect:"XPlat Code Coverage"
           --results-directory BPCalculator.Tests/TestResults
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura,opencover
@@ -99,4 +100,23 @@ jobs:
           coverage=$(grep -o 'line-rate="[0-9.]*"' "$file" | head -n 1 | cut -d '"' -f2)
           echo "Line coverage: $coverage"
           awk -v rate="$coverage" 'BEGIN { exit !(rate >= 0.8) }'
+
+      - name: Publish application
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: |
+          dotnet publish BPCalculator/BPCalculator.csproj \
+             --configuration Release \
+             --no-restore \
+             --no-build \
+             --output ./publish \
+             -p:UseAppHost=false
+
+      - name: Upload deployment artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bp-application
+          path: ./publish/
+          if-no-files-found: error
+          retention-days: 7
 
