@@ -102,3 +102,43 @@ jobs:
         with:
           name: e2e-test-results
           path: e2e/playwright-report/
+
+  performance-tests:
+    needs: deploy-to-staging
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'master' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      
+      - name: Setup k6
+        uses: grafana/setup-k6@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+        with:
+          k6-version: '2.4.0'
+      
+      - name: Run performance tests
+        working-directory: performance
+        env:
+          BASE_URL: "https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net/"
+          K6_WEB_DASHBOARD: 'true'
+          K6_WEB_DASHBOARD_EXPORT: results/k6-report.html
+        run: |
+          mkdir -p results
+          k6 run load-test.js
+      
+      - name: Upload performance test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: performance-test-results
+          paht: performance/results
