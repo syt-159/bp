@@ -58,6 +58,7 @@ jobs:
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.cs.opencover.reportsPaths="BPCalculator.Tests/TestResults/**/coverage.opencover.xml" \
             /d:sonar.qualitygate.wait=true \
+            /d:sonar.coverage.exclusions="performance/**" \
             /d:sonar.qualitygate.timeout=300
 
 
