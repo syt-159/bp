@@ -118,5 +118,3 @@ jobs:
           name: bp-application
           path: ./publish/
           if-no-files-found: error
-          retention-days: 7
-
