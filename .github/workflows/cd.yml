@@ -8,6 +8,10 @@ on:
     branches:
       - master
 
+concurrency:
+  group: bp-deployment
+  cancel-in-progress: false
+
 jobs:
   deploy-to-staging:
     if: >-
@@ -23,7 +27,7 @@ jobs:
   
     steps:
       - name: Download deployment artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 #v4
         with:
           name: bp-application
           path: ./publish
@@ -52,3 +56,44 @@ jobs:
             --retry-all-errors \
             --max-time 30 \
             "https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net/"
+      
+  e2e-tests:
+    needs: deploy-to-staging
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: e2e/package-lock.json
+      
+      - name: Install dependencies
+        run: npm ci
+        working-directory: e2e
+      
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run e2e tests
+        working-directory: e2e
+        env:
+          BASE_URL: "https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net/"
+        run: npx playwright test --project=chromium
+      
+      - name: Upload e2e test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-test-results
+          path: e2e/playwright-report/
