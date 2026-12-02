@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
       
       - name: Setup k6
-        uses: grafana/setup-k6@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+        uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
         with:
           k6-version: '2.4.0'
       
