@@ -62,6 +62,11 @@ namespace BPCalculator
 
                 context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
 
+                context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
+
+                context.Response.Headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+
+                context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
                 await next();
             });
 
