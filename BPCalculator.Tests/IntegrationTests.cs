@@ -9,7 +9,12 @@ public class IntegrationTests
     public async Task HomePage_ReturnsOK()
     {
         using var factory = new WebApplicationFactory<BPCalculator.Program>();
-        var client = factory.CreateClient();
+        var client = factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost")
+            }
+        );
 
         var response = await client.GetAsync("/");
 
@@ -20,7 +25,12 @@ public class IntegrationTests
     public async Task PrivacyPage_ReturnsOK()
     {
         using var factory = new WebApplicationFactory<BPCalculator.Program>();
-        var client = factory.CreateClient();
+        var client = factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost")
+            }
+        );
 
         var response = await client.GetAsync("/privacy");
 
@@ -31,7 +41,12 @@ public class IntegrationTests
     public async Task ErrorPage_ReturnsOK()
     {
         using var factory = new WebApplicationFactory<BPCalculator.Program>();
-        var client = factory.CreateClient();
+        var client = factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost")
+            }
+        );
 
         var response = await client.GetAsync("/error");
 

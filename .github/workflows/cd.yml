@@ -165,6 +165,6 @@ jobs:
         uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
           target: "https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net/"
-          allow_issue_write: false
+          allow_issue_writing: false
           fail_action: true
           artifact_name: zap-baseline-report

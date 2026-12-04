@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Http;
 
 namespace BPCalculator
 {
@@ -23,6 +24,10 @@ namespace BPCalculator
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddRazorPages();
+            services.AddAntiforgery(options =>
+            {
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
 
             var connectionString =
                 Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
@@ -43,7 +48,15 @@ namespace BPCalculator
             else
             {
                 app.UseExceptionHandler("/Error");
+                app.UseHsts();
             }
+            
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                context.Response.Headers["X-Frame-Options"] = "DENY";
+                await next();
+            });
 
             app.UseStaticFiles();
 
