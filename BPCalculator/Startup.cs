@@ -54,10 +54,10 @@ namespace BPCalculator
             
             app.Use(async (context, next) =>
             {
-                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-                context.Response.Headers["X-Frame-Options"] = "DENY";
+                context.Response.Headers.XContentTypeOptions = "nosniff";
+                context.Response.Headers.XFrameOptions = "DENY";
 
-                context.Response.Headers["Content-Security-Policy"] = 
+                context.Response.Headers.ContentSecurityPolicy = 
                 "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self';";
 
                 context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
