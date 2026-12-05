@@ -170,7 +170,7 @@ jobs:
           zap_gid=$(docker run --rm --entrypoint id ghcr.io/zaproxy/zaproxy:stable -g)
 
           sudo chown "$zap_uid:$zap_gid" zap-results
-          sudochmod 755 zap-results
+          sudo chmod 755 zap-results
 
           zap_exit_code=0
 
