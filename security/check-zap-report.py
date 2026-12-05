@@ -1,8 +1,12 @@
 import json
 import sys
+from pathlib import Path
 
+REPORT_PATH = (
+Path(__file__).parent.parent / 'zap-results' / 'report_json.json'
+)
 try:
-    with open(sys.argv[1], 'r') as f:
+    with REPORT_PATH.open('r', encoding='utf-8') as f:
         zap_report = json.load(f)
 
         counts = {

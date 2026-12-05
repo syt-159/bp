@@ -194,7 +194,7 @@ jobs:
 
       - name: Security Quality Gate
         run: |
-          python3 security/check-zap-report.py zap-results/report_json.json
+          python3 security/check-zap-report.py
 
       - name: Upload ZAP Report
         if: ${{ !cancelled() }}
