@@ -166,7 +166,11 @@ jobs:
           TARGET_URL: "https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net/"
         run: |
           mkdir -p zap-results
-          chmod 777 zap-results
+          zap_uid=$(docker run --rm --entrypoint id ghcr.io/zaproxy/zaproxy:stable -u)
+          zap_gid=$(docker run --rm --entrypoint id ghcr.io/zaproxy/zaproxy:stable -g)
+
+          sudo chown "$zap_uid:$zap_gid" zap-results
+          sudochmod 755 zap-results
 
           zap_exit_code=0
 
