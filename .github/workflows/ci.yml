@@ -32,6 +32,14 @@ jobs:
         with:
           java-version: '21'
           distribution: 'zulu'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      
+      - name: Install Python coverage package
+        run: python -m pip install coverage
       
       - name: Restore dependencies and audit NuGet packages
         run: |
@@ -56,9 +64,10 @@ jobs:
             /k:"syt-159_bp" \
             /o:"syt-159" \
             /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.python.coverage.reportPaths="security/coverage.xml" \
             /d:sonar.cs.opencover.reportsPaths="BPCalculator.Tests/TestResults/**/coverage.opencover.xml" \
             /d:sonar.qualitygate.wait=true \
-            /d:sonar.coverage.exclusions="performance/**" \
+            /d:sonar.coverage.exclusions="performance/**,security/tests/**" \
             /d:sonar.qualitygate.timeout=300
 
 
@@ -75,6 +84,15 @@ jobs:
           --results-directory BPCalculator.Tests/TestResults
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura,opencover
 
+      - name: Run Python tests and collect coverage
+        run: |
+          python -m coverage run --branch \
+          --include="security/check_zap_report.py" \
+          -m unittest discover -s security/tests -v
+
+          python -m coverage report -m
+          python -m coverage xml -o security/coverage.xml
+
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
         if: always()
@@ -83,6 +101,7 @@ jobs:
           path: |
             BPCalculator.Tests/TestResults/**/coverage.cobertura.xml
             BPCalculator.Tests/TestResults/**/coverage.opencover.xml
+            security/coverage.xml
 
       - name: SonarScanner End and Quality Gate Check
         env:

@@ -271,3 +271,11 @@ CoverageReport/
 /publish/
 /publish-azure/
 /bp-app.zip
+
+# python and coverage
+.venv/
+__pycache__/
+*.pyc
+.coverage
+/security/coverage.xml
+
