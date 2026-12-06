@@ -39,6 +39,21 @@ resource roleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     }
 }
 
+resource productionFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30' = {
+    parent: identity
+    name: 'github-actions-production'
+    properties:{
+        issuer: 'https://token.actions.githubusercontent.com'
+        subject: 'repo:${githubRepo}:environment:production'
+        audiences:[
+            'api://AzureADTokenExchange'
+        ]
+    }
+    dependsOn: [
+        federatedCredential
+    ]
+}
+
 output clientId string = identity.properties.clientId
 output principalId string = identity.properties.principalId
 output tenantId string = identity.properties.tenantId
