@@ -13,6 +13,9 @@ test.describe('Blood Pressure Calculator', () => {
 
         await expect(page.getByRole('spinbutton', { name: 'Diastolic'})).toBeVisible();
         
+        await expect(page.getByRole('img', { name: 'Blood pressure chart'})).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toHaveCount(0);
     });
     // test('should calculate blood pressure correctly', async ({ page }) => {
     //     await page.goto('/');
@@ -35,8 +38,11 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Low Blood Pressure', { exact: true })
+            page.locator('#form1').getByText('Low Blood Pressure', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toBeVisible();
+        await expect(page.locator('#bp-marker')).toHaveAttribute('transform', 'translate(127.5 220)');
     });
 
     test('should display ideal blood pressure', async ({ page }) => {
@@ -48,8 +54,11 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Ideal Blood Pressure', { exact: true })
+            page.locator('#form1').getByText('Ideal Blood Pressure', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toBeVisible();
+        await expect(page.locator('#bp-marker')).toHaveAttribute('transform', 'translate(210 170)');
     });
 
     test('should display pre-high blood pressure', async ({ page }) => {
@@ -61,8 +70,11 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Pre-High Blood Pressure', { exact: true })
+            page.locator('#form1').getByText('Pre-High Blood Pressure', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toBeVisible();
+        await expect(page.locator('#bp-marker')).toHaveAttribute('transform', 'translate(265 150)');
     });
 
     test('should display high blood pressure', async ({ page }) => {
@@ -74,8 +86,11 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('High Blood Pressure', { exact: true })
+            page.locator('#form1').getByText('High Blood Pressure', { exact: true })
         ).toBeVisible();
+
+                await expect(page.locator('#bp-marker')).toBeVisible();
+        await expect(page.locator('#bp-marker')).toHaveAttribute('transform', 'translate(320 110)');
    });
 
     test('should reject invalid systolic input', async ({ page }) => {
@@ -87,8 +102,10 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Invalid Systolic Value', { exact: true })
+            page.locator('#form1').getByText('Invalid Systolic Value', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toHaveCount(0);
    }); 
 
     test('should reject invalid diastolic input', async ({ page }) => {
@@ -100,8 +117,10 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Invalid Diastolic Value', { exact: true })
+            page.locator('#form1').getByText('Invalid Diastolic Value', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toHaveCount(0);
    }); 
 
        test('should reject invalid blood pressure values', async ({ page }) => {
@@ -113,10 +132,9 @@ test.describe('Blood Pressure Calculator', () => {
         await page.getByRole('button', { name: 'Submit' }).click();
 
         await expect(
-            page.getByText('Systolic must be greater than Diastolic', { exact: true })
+            page.locator('#form1').getByText('Systolic must be greater than Diastolic', { exact: true })
         ).toBeVisible();
+
+        await expect(page.locator('#bp-marker')).toHaveCount(0);
    }); 
-
-
-
 });
