@@ -28,6 +28,7 @@ resource webApp 'Microsoft.Web/sites@2025-03-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    clientAffinityEnabled: false
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
       alwaysOn: true
@@ -52,6 +53,7 @@ resource stagingSlot 'Microsoft.Web/sites/slots@2025-03-01' = {
   kind: 'app,linux'
   properties: {
     serverFarmId: plan.id
+    clientAffinityEnabled: false
     httpsOnly: true
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
